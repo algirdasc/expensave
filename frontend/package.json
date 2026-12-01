@@ -77,7 +77,7 @@
         "typescript-eslint": "^8.71.0"
     },
     "overrides": {
-        "http-proxy-middleware": "^3.0.7",
+        "http-proxy-middleware": "^3.0.11",
         "@babel/core": "^7.29.6",
         "uuid": "^11.1.1",
         "undici": "^7.30.1"
