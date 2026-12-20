@@ -19,7 +19,22 @@ readonly class RevolutImportHandler implements StatementImportHandlerInterface
 
     public function supports(UploadedFile $file): bool
     {
-        return str_starts_with($file->getClientOriginalName(), 'account-statement_') && $file->getMimeType() === 'text/csv';
+        if ($file->getMimeType() !== 'text/csv') {
+            return false;
+        }
+
+        $filename = $file->getClientOriginalName();
+
+        return str_starts_with($filename, 'account-statement_') || $this->isUuidFilename($filename);
+    }
+
+    /**
+     * Revolut now also ships statement files named as an uppercase UUID,
+     * e.g. F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv
+     */
+    private function isUuidFilename(string $filename): bool
+    {
+        return preg_match('/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\.csv$/', $filename) === 1;
     }
 
     public function process(UploadedFile $file): iterable
