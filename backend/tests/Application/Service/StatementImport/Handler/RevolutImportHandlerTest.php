@@ -21,7 +21,7 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = new UploadedFile('/tmp/x', 'account-statement_2024-08-01_2024-09-01_en-us_d371f6.csv', 'text/csv', null, true);
+        $file = $this->createUploadedFile('account-statement_2024-08-01_2024-09-01_en-us_d371f6.csv', 'text/csv');
 
         self::assertTrue($handler->supports($file));
     }
@@ -30,7 +30,7 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = new UploadedFile('/tmp/x', 'F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'text/csv', null, true);
+        $file = $this->createUploadedFile('F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'text/csv');
 
         self::assertTrue($handler->supports($file));
     }
@@ -39,7 +39,7 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = new UploadedFile('/tmp/x', 'some-random-file.csv', 'text/csv', null, true);
+        $file = $this->createUploadedFile('some-random-file.csv', 'text/csv');
 
         self::assertFalse($handler->supports($file));
     }
@@ -48,7 +48,7 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = new UploadedFile('/tmp/x', 'F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'application/pdf', null, true);
+        $file = $this->createUploadedFile('F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'application/pdf');
 
         self::assertFalse($handler->supports($file));
     }
@@ -57,9 +57,17 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = new UploadedFile('/tmp/x', 'f60dca14-e2b4-4e1e-9d57-fc57ffad5655.csv', 'text/csv', null, true);
+        $file = $this->createUploadedFile('f60dca14-e2b4-4e1e-9d57-fc57ffad5655.csv', 'text/csv');
 
         self::assertFalse($handler->supports($file));
+    }
+
+    private function createUploadedFile(string $originalName, string $mimeType): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'revolut-test-');
+        file_put_contents($path, 'test');
+
+        return new UploadedFile($path, $originalName, $mimeType, null, true);
     }
 
     public function testProcessUuidNamedStatementFile(): void
