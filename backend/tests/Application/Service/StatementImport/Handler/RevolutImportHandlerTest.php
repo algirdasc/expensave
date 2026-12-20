@@ -64,8 +64,8 @@ class RevolutImportHandlerTest extends TestCase
 
     private function createUploadedFile(string $originalName, string $mimeType): UploadedFile
     {
-        $path = tempnam(sys_get_temp_dir(), 'revolut-test-');
-        file_put_contents($path, 'test');
+        $path = tempnam(sys_get_temp_dir(), 'revolut-test-') . '.csv';
+        file_put_contents($path, "Type,Product,Amount\nTRANSFER,Current,1.00\n");
 
         return new UploadedFile($path, $originalName, $mimeType, null, true);
     }
