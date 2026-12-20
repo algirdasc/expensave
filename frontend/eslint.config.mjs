@@ -37,7 +37,7 @@ export default tseslint.config(
             ...tseslint.configs.recommended.reduce((acc, cfg) => ({ ...acc, ...cfg.rules }), {}),
 
             // Angular recommended
-            ...angular.configs.recommended.rules,
+            // Angular recommended (angular-eslint v22 no longer exposes configs on the plugin)            // ...angular.configs.recommended.rules,
 
             // Prettier (disable conflicting rules, then enable)
             ...prettierConfig.rules,
@@ -65,7 +65,7 @@ export default tseslint.config(
             '@angular-eslint/no-empty-lifecycle-method': 'error',
             '@angular-eslint/use-lifecycle-interface': 'error',
             '@angular-eslint/contextual-lifecycle': 'error',
-            '@angular-eslint/no-conflicting-lifecycle': 'error',
+            // '@angular-eslint/no-conflicting-lifecycle': 'error', // removed in angular-eslint v22
             '@angular-eslint/use-pipe-transform-interface': 'error',
             '@angular-eslint/prefer-output-readonly': 'warn',
             '@angular-eslint/no-output-native': 'error',
@@ -98,7 +98,7 @@ export default tseslint.config(
         },
         rules: {
             // Angular template recommended
-            ...angularTemplate.configs.recommended.rules,
+            // ...angularTemplate.configs.recommended.rules,
 
             // Angular template quality
             '@angular-eslint/template/no-duplicate-attributes': 'error',

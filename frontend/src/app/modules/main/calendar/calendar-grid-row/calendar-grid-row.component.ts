@@ -1,4 +1,4 @@
-import { Component, ComponentFactoryResolver, inject, Input, OnChanges, Type } from '@angular/core';
+import { Component, ComponentRef, inject, Input, OnChanges, Type } from '@angular/core';
 import { NbCalendarPickerRowComponent, NbDateService } from '@nebular/theme';
 import { ResizedEvent } from 'angular-resize-event';
 import { Calendar } from '../../../../api/objects/calendar';
@@ -18,16 +18,13 @@ export class CalendarGridRowComponent extends NbCalendarPickerRowComponent<Date,
     @Input() public component: Type<CalendarCellInterface>;
     @Input() public rowResizedEvent: ResizedEvent;
 
-    private c: ComponentFactoryResolver = inject(ComponentFactoryResolver);
     private dateService = inject<NbDateService<Date>>(NbDateService);
 
     public ngOnChanges(): void {
-        const factory = this.c.resolveComponentFactory(this.component);
-
         this.containerRef.clear();
 
         this.row.forEach((date: Date) => {
-            const component = this.containerRef.createComponent(factory);
+            const component: ComponentRef<CalendarCellInterface> = this.containerRef.createComponent(this.component);
             this.patchContext(component.instance, date);
             component.changeDetectorRef.detectChanges();
         });
