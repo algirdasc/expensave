@@ -20,13 +20,46 @@ export class CalendarGridRowComponent extends NbCalendarPickerRowComponent<Date,
 
     private dateService = inject<NbDateService<Date>>(NbDateService);
 
-    public ngOnChanges(): void {
-        this.containerRef.clear();
+    private lastRow: Date[];
+    private lastComponent: Type<CalendarCellInterface>;
+    private lastVisibleDate: Date;
+    private lastCalendar: Calendar;
+    private cells: ComponentRef<CalendarCellInterface>[] = [];
 
-        this.row.forEach((date: Date) => {
-            const component: ComponentRef<CalendarCellInterface> = this.containerRef.createComponent(this.component);
-            this.patchContext(component.instance, date);
-            component.changeDetectorRef.detectChanges();
+    public ngOnChanges(): void {
+        // Recreating cells on every change-detection cycle kills hover/click state
+        // (a new ``expenses`` array identity is produced by MainComponent each CD cycle).
+        // Only recreate cells when the row layout (dates/calendar/cell type) actually changes;
+        // expense data updates are patched into the existing cells instead.
+        const needsRecreate =
+            this.row !== this.lastRow ||
+            this.component !== this.lastComponent ||
+            this.visibleDate !== this.lastVisibleDate ||
+            this.calendar !== this.lastCalendar;
+
+        if (needsRecreate) {
+            this.containerRef.clear();
+            this.cells = [];
+
+            this.row.forEach((date: Date) => {
+                const component: ComponentRef<CalendarCellInterface> = this.containerRef.createComponent(
+                    this.component
+                );
+                this.patchContext(component.instance, date);
+                component.changeDetectorRef.detectChanges();
+                this.cells.push(component);
+            });
+
+            this.lastRow = this.row;
+            this.lastComponent = this.component;
+            this.lastVisibleDate = this.visibleDate;
+            this.lastCalendar = this.calendar;
+
+            return;
+        }
+
+        this.cells.forEach((cell: ComponentRef<CalendarCellInterface>) => {
+            this.patchExpenses(cell.instance);
         });
     }
 
@@ -47,7 +80,7 @@ export class CalendarGridRowComponent extends NbCalendarPickerRowComponent<Date,
         )[0];
         gridRowCell.expenses = this.expenses.filter((expense: Expense) => {
             const isSameDay = this.dateService.isSameDaySafe(date, expense.createdAt);
-            if (isSameDay && !expense.confirmed && !gridRowCell.hasUnconfirmedExpenses) {
+            if (isSameDay && !expense.confirmed) {
                 gridRowCell.hasUnconfirmedExpenses = true;
             }
 
@@ -56,5 +89,15 @@ export class CalendarGridRowComponent extends NbCalendarPickerRowComponent<Date,
 
         // Events
         gridRowCell.select.subscribe((date: Date) => this.select.emit(date));
+    }
+
+    private patchExpenses(gridRowCell: CalendarCellInterface): void {
+        gridRowCell.expenseBalance = this.expenseBalances.filter((balance: ExpenseBalance) =>
+            this.dateService.isSameDaySafe(gridRowCell.date, balance.balanceAt)
+        )[0];
+        gridRowCell.expenses = this.expenses.filter((expense: Expense) =>
+            this.dateService.isSameDaySafe(gridRowCell.date, expense.createdAt)
+        );
+        gridRowCell.hasUnconfirmedExpenses = gridRowCell.expenses.some((expense: Expense) => !expense.confirmed);
     }
 }

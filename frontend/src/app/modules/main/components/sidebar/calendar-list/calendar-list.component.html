@@ -8,7 +8,7 @@
                         [value]="item"
                         (valueChange)="calendarChange.emit($event)"
                         [checked]="selectedCalendarId === item.id">
-                        <div class="d-flex align-items-center justify-content-between w-100">
+                        <div class="calendar-row d-flex align-items-center justify-content-between">
                             <div class="calendar-name text-truncate">
                                 @if (item.shared) {
                                     <nb-icon

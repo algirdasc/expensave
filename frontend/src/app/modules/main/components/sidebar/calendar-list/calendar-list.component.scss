@@ -9,6 +9,7 @@
 :host ::ng-deep nb-radio label span.text {
   display: flex;
   flex: 1 1 auto !important;
+  min-width: 0;
   font-size: nb-theme(text-subtitle-font-size);
   font-weight: nb-theme(text-subtitle-font-weight);
   line-height: 34px;
@@ -26,4 +27,23 @@
 
 :host ::ng-deep label:hover .calendar-balance {
   display: none;
+}
+
+:host ::ng-deep .calendar-row {
+  width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep .calendar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .calendar-balance,
+:host ::ng-deep .calendar-actions {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }

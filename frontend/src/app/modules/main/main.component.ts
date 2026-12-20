@@ -30,6 +30,7 @@ import { take } from 'rxjs';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { CalendarQueries } from '../../queries/calendar.queries';
 import { UserQueries } from '../../queries/user.queries';
+import { ExpenseFilterService } from '../../services/expense-filter.service';
 
 type MainRouteData = {
     calendars: Calendar[];
@@ -72,6 +73,7 @@ export class MainComponent implements OnInit {
     private readonly zone = inject(NgZone);
     private readonly sidebarService = inject(NbSidebarService);
     private readonly statementImportService = inject(StatementImportService);
+    private readonly expenseFilterService = inject(ExpenseFilterService);
     private readonly userProfileQuery = injectQuery(() => this.userQueries.profile());
     private readonly calendarListQuery = injectQuery(() => this.calendarQueries.list());
     private readonly calendarExpensesQuery = injectQuery(() => {
@@ -109,7 +111,7 @@ export class MainComponent implements OnInit {
     }
 
     protected get expenses(): Expense[] {
-        return this.calendarExpensesQuery.data()?.expenses ?? [];
+        return this.filterExpenses(this.calendarExpensesQuery.data()?.expenses ?? []);
     }
 
     protected get expenseBalances(): ExpenseBalance[] {
@@ -181,6 +183,27 @@ export class MainComponent implements OnInit {
                     this.sidebarService.collapse(SIDEBAR_TAG);
                 }
             });
+    }
+
+    private filterExpenses(expenses: Expense[]): Expense[] {
+        const hiddenCategoryIds = this.expenseFilterService.hiddenCategoryIds;
+        const userFilter = this.expenseFilterService.userFilter;
+
+        return expenses.filter((expense: Expense) => {
+            if (expense.category && hiddenCategoryIds.has(expense.category.id)) {
+                return false;
+            }
+
+            if (userFilter === 'mine' && expense.user?.id !== this.user?.id) {
+                return false;
+            }
+
+            if (userFilter === 'theirs' && expense.user?.id === this.user?.id) {
+                return false;
+            }
+
+            return true;
+        });
     }
 
     private bindBusyStates(): void {
