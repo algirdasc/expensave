@@ -48,7 +48,9 @@ class RevolutImportHandlerTest extends TestCase
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
 
-        $file = $this->createUploadedFile('F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'application/pdf');
+        $path = tempnam(sys_get_temp_dir(), 'revolut-test-') . '.bin';
+        file_put_contents($path, random_bytes(64));
+        $file = new UploadedFile($path, 'F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'application/pdf', null, true);
 
         self::assertFalse($handler->supports($file));
     }
