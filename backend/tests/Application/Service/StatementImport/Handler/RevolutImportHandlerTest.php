@@ -17,6 +17,68 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 #[CoversClass(RevolutImportHandler::class)]
 class RevolutImportHandlerTest extends TestCase
 {
+    public function testSupportsLegacyAccountStatementFilename(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $file = new UploadedFile('/tmp/x', 'account-statement_2024-08-01_2024-09-01_en-us_d371f6.csv', 'text/csv', null, true);
+
+        self::assertTrue($handler->supports($file));
+    }
+
+    public function testSupportsUppercaseUuidFilename(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $file = new UploadedFile('/tmp/x', 'F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'text/csv', null, true);
+
+        self::assertTrue($handler->supports($file));
+    }
+
+    public function testDoesNotSupportNonUuidFilename(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $file = new UploadedFile('/tmp/x', 'some-random-file.csv', 'text/csv', null, true);
+
+        self::assertFalse($handler->supports($file));
+    }
+
+    public function testDoesNotSupportUuidFilenameWithWrongMimeType(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $file = new UploadedFile('/tmp/x', 'F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv', 'application/pdf', null, true);
+
+        self::assertFalse($handler->supports($file));
+    }
+
+    public function testDoesNotSupportLowercaseUuidFilename(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $file = new UploadedFile('/tmp/x', 'f60dca14-e2b4-4e1e-9d57-fc57ffad5655.csv', 'text/csv', null, true);
+
+        self::assertFalse($handler->supports($file));
+    }
+
+    public function testProcessUuidNamedStatementFile(): void
+    {
+        $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
+
+        $filePath = __DIR__ . '/../../../../Files/StatementImport/F60DCA14-E2B4-4E1E-9D57-FC57FFAD5655.csv';
+        $uploadedFile = new UploadedFile($filePath, basename($filePath), 'text/csv', null, true);
+
+        self::assertTrue($handler->supports($uploadedFile));
+
+        $rows = iterator_to_array($handler->process($uploadedFile));
+
+        // Savings + Transfer should be ignored.
+        self::assertCount(1, $rows);
+        self::assertSame('Current', $rows[0]->getProduct());
+        self::assertSame(-0.2, $rows[0]->getAmount());
+    }
+
     public function testProcessIgnoresSavingsTransferEvenWhenTypeIsNotUppercase(): void
     {
         $handler = new RevolutImportHandler($this->createRevolutRowDenormalizer());
