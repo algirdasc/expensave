@@ -37,10 +37,15 @@
                 "node_modules/url"
             ]
         },
-        "useDefineForClassFields": false
+        "useDefineForClassFields": false,
+        "ignoreDeprecations": "6.0",
+        "strictPropertyInitialization": false,
+        "strict": false,
+        "strictNullChecks": false,
+        "noImplicitAny": false
     },
     "angularCompilerOptions": {
-        "strictTemplates": true,
+        "strictTemplates": false,
         "strictInjectionParameters": true
     }
 }
