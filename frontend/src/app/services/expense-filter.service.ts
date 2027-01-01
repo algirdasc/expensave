@@ -98,6 +98,17 @@ export class ExpenseFilterService {
         this.store();
     }
 
+    public hideAllCategories(categoryIds: number[]): void {
+        this.hiddenCategoryIdsSignal.set(new Set(categoryIds));
+        this.store();
+    }
+
+    public clear(): void {
+        this.hiddenCategoryIdsSignal.set(new Set());
+        this.userFilterSignal.set('all');
+        this.store();
+    }
+
     private store(): void {
         try {
             const state: StoredExpenseFilter = {

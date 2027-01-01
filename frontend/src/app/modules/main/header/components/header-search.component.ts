@@ -1,5 +1,12 @@
 import { Component, inject, Input } from '@angular/core';
-import { NbButtonModule, NbFormFieldModule, NbIconModule, NbInputModule, NbPopoverModule } from '@nebular/theme';
+import {
+    NbBadgeModule,
+    NbButtonModule,
+    NbFormFieldModule,
+    NbIconModule,
+    NbInputModule,
+    NbPopoverModule,
+} from '@nebular/theme';
 import { Calendar } from '../../../../api/objects/calendar';
 import { ExpenseFilterService } from '../../../../services/expense-filter.service';
 import { MainService } from '../../main.service';
@@ -25,20 +32,25 @@ import { HeaderSearchFilterPopoverComponent } from './header-search-filter-popov
                     </button>
                 }
             </nb-form-field>
-            <button
-                nbButton
-                ghost
-                type="button"
-                class="filter-button"
-                aria-label="Filter expenses"
-                i18n-title
-                title="Filter expenses"
-                [class.filter-active]="filterService.isFiltering"
-                [nbPopover]="filterPopover"
-                nbPopoverPlacement="bottom-end"
-                nbPopoverTrigger="click">
-                <nb-icon icon="funnel-outline" />
-            </button>
+            <div class="filter-button-shell">
+                <button
+                    nbButton
+                    ghost
+                    type="button"
+                    class="filter-button"
+                    aria-label="Filter expenses"
+                    i18n-title
+                    title="Filter expenses"
+                    [class.filter-active]="filterService.isFiltering"
+                    [nbPopover]="filterPopover"
+                    nbPopoverPlacement="bottom-end"
+                    nbPopoverTrigger="click">
+                    <nb-icon icon="funnel-outline" />
+                </button>
+                @if (filterService.isFiltering) {
+                    <nb-badge [dotMode]="true" status="danger" position="top right"></nb-badge>
+                }
+            </div>
         </div>
 
         <ng-template #filterPopover>
@@ -68,8 +80,17 @@ import { HeaderSearchFilterPopoverComponent } from './header-search-filter-popov
                 min-width: 0;
             }
 
-            .filter-button {
+            .filter-button-shell {
+                position: relative;
                 flex: 0 0 auto;
+            }
+
+            .filter-button-shell ::ng-deep nb-badge {
+                top: -4px;
+                right: -4px;
+            }
+
+            .filter-button {
                 border: 1px solid var(--input-basic-border-color);
                 border-radius: var(--input-rectangle-border-radius);
             }
@@ -81,6 +102,7 @@ import { HeaderSearchFilterPopoverComponent } from './header-search-filter-popov
         `,
     ],
     imports: [
+        NbBadgeModule,
         NbFormFieldModule,
         NbInputModule,
         NbIconModule,
